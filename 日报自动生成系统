@@ -1,0 +1,23 @@
+# main.py - 自动生成日报（Excel处理 + 数据合并）
+import pandas as pd
+import os
+from datetime import datetime
+
+def merge_logs():
+    """合并多个系统日志为一份日报"""
+    files = [f for f in os.listdir("logs") if f.endswith(".csv")]
+    all_data = []
+
+    for file in files:
+        df = pd.read_csv(f"logs/{file}")
+        df["source"] = file.split("_")[0]  # 标记来源系统
+        all_data.append(df)
+    
+    result = pd.concat(all_data, ignore_index=True)
+    today = datetime.now().strftime("%Y%m%d")
+    output_file = f"reports/daily_report_{today}.xlsx"
+    result.to_excel(output_file, index=False)
+    print(f"✅ 日报已生成：{output_file}")
+
+if __name__ == "__main__":
+    merge_logs()
